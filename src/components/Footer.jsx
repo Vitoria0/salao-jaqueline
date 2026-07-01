@@ -24,7 +24,7 @@ function Footer() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <LocationOnIcon sx={{ color: 'white', fontSize: 22 }} />
           <Typography variant="body2" sx={{ color: 'white' }}>
-            Itoupava Central, Blumenau
+            Rua Max Zech, 212, Itoupava Central, Blumenau - SC
           </Typography>
         </Box>
 

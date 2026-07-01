@@ -1,5 +1,7 @@
 import { Box, Typography, Button } from '@mui/material'
 
+const HERO_BG = '/hero.png'
+
 function Hero() {
   const handleAgendamento = () => {
     const el = document.querySelector('#contato')
@@ -16,9 +18,10 @@ function Hero() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundImage: 'url(https://picsum.photos/seed/salao-hero/1920/1080)',
+        backgroundImage: `url(${HERO_BG})`,
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundPosition: 'center center',
+        backgroundAttachment: 'scroll',
         backgroundRepeat: 'no-repeat',
         '&::before': {
           content: '""',
@@ -70,7 +73,7 @@ function Hero() {
             },
           }}
         >
-          Faça seu agendamento
+          Faça Seu Agendamento
         </Button>
       </Box>
     </Box>

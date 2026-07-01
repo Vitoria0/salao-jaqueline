@@ -13,16 +13,30 @@ import {
   ListItemText,
   OutlinedInput,
   IconButton,
+  InputAdornment,
+  Divider,
 } from '@mui/material'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import PersonIcon from '@mui/icons-material/Person'
+import ContentCutIcon from '@mui/icons-material/ContentCut'
+import WbSunnyIcon from '@mui/icons-material/WbSunny'
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
+import WhatsAppIcon from '@mui/icons-material/WhatsApp'
 import { serviceOptions } from '../data/services'
 
+const WHATSAPP_NUMBER = '5547996389792'
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const MONTHS = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
 ]
+
+const fieldSx = {
+  '& .MuiOutlinedInput-root': {
+    bgcolor: '#F48CB825',
+  },
+}
 
 function getDaysInMonth(year, month) {
   return new Date(year, month + 1, 0).getDate()
@@ -30,6 +44,17 @@ function getDaysInMonth(year, month) {
 
 function getFirstDayOfMonth(year, month) {
   return new Date(year, month, 1).getDay()
+}
+
+function isDateDisabled(year, month, day) {
+  const date = new Date(year, month, day)
+  const todayStart = new Date()
+  todayStart.setHours(0, 0, 0, 0)
+
+  const dayOfWeek = date.getDay()
+  if (dayOfWeek === 0 || dayOfWeek === 1) return true
+  if (date < todayStart) return true
+  return false
 }
 
 function MonthCalendar({ selectedDate, onSelectDate }) {
@@ -59,8 +84,20 @@ function MonthCalendar({ selectedDate, onSelectDate }) {
     today.getMonth() === month &&
     today.getFullYear() === year
 
+  const handleDayClick = (day) => {
+    if (isDateDisabled(year, month, day)) return
+    onSelectDate(new Date(year, month, day))
+  }
+
   return (
     <Box sx={{ width: '100%' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+        <CalendarMonthIcon sx={{ color: 'primary.main' }} />
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          Selecione a data
+        </Typography>
+      </Box>
+
       <Box
         sx={{
           display: 'flex',
@@ -97,11 +134,17 @@ function MonthCalendar({ selectedDate, onSelectDate }) {
           </Typography>
         ))}
 
-        {days.map((day, index) =>
-          day ? (
+        {days.map((day, index) => {
+          if (!day) return <Box key={index} sx={{ height: 36 }} />
+
+          const disabled = isDateDisabled(year, month, day)
+          const selected = isSelected(day)
+          const todayDay = isToday(day)
+
+          return (
             <Box
               key={index}
-              onClick={() => onSelectDate(new Date(year, month, day))}
+              onClick={() => handleDayClick(day)}
               sx={{
                 width: 36,
                 height: 36,
@@ -110,28 +153,45 @@ function MonthCalendar({ selectedDate, onSelectDate }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: '50%',
-                cursor: 'pointer',
+                cursor: disabled ? 'not-allowed' : 'pointer',
                 fontSize: '0.875rem',
-                fontWeight: isSelected(day) || isToday(day) ? 700 : 400,
-                color: isSelected(day) ? 'white' : 'primary.main',
-                bgcolor: isSelected(day)
-                  ? 'primary.main'
-                  : isToday(day)
-                    ? 'secondary.light'
-                    : 'transparent',
+                fontWeight: selected || todayDay ? 700 : 400,
+                color: disabled
+                  ? 'text.disabled'
+                  : selected
+                    ? 'white'
+                    : 'primary.main',
+                bgcolor: disabled
+                  ? 'transparent'
+                  : selected
+                    ? 'primary.main'
+                    : todayDay
+                      ? 'secondary.light'
+                      : 'transparent',
+                opacity: disabled ? 0.4 : 1,
                 transition: 'all 0.2s ease',
-                '&:hover': {
-                  bgcolor: isSelected(day) ? 'primary.dark' : 'secondary.light',
-                },
+                pointerEvents: disabled ? 'none' : 'auto',
+                '&:hover': disabled
+                  ? {}
+                  : {
+                      bgcolor: selected ? 'primary.dark' : 'secondary.light',
+                    },
               }}
             >
               {day}
             </Box>
-          ) : (
-            <Box key={index} sx={{ height: 36 }} />
           )
-        )}
+        })}
       </Box>
+
+      {selectedDate && (
+        <Typography
+          align="center"
+          sx={{ mt: 2, color: 'primary.main', fontWeight: 600, fontSize: '0.9rem' }}
+        >
+          Data selecionada: {selectedDate.toLocaleDateString('pt-BR')}
+        </Typography>
+      )}
     </Box>
   )
 }
@@ -139,9 +199,8 @@ function MonthCalendar({ selectedDate, onSelectDate }) {
 function Booking() {
   const [form, setForm] = useState({
     nome: '',
-    celular: '',
-    email: '',
     servicos: [],
+    periodo: '',
   })
   const [selectedDate, setSelectedDate] = useState(null)
 
@@ -159,9 +218,26 @@ function Booking() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    alert(
-      `Agendamento enviado!\nNome: ${form.nome}\nData: ${selectedDate?.toLocaleDateString('pt-BR') || 'Não selecionada'}\nServiços: ${form.servicos.join(', ') || 'Nenhum'}`
-    )
+
+    if (!selectedDate) {
+      alert('Por favor, selecione uma data no calendário.')
+      return
+    }
+
+    const { getFullYear, getMonth, getDate } = selectedDate
+    if (isDateDisabled(getFullYear(), getMonth(), getDate())) {
+      alert('A data selecionada não está disponível. Escolha um dia a partir de hoje, exceto domingos e segundas.')
+      return
+    }
+
+    const dataFormatada = selectedDate.toLocaleDateString('pt-BR')
+    const servicosTexto = form.servicos.join(', ')
+    const periodoTexto = form.periodo ? ` no período da ${form.periodo}` : ''
+
+    const mensagem = `Olá! Meu nome é ${form.nome}. Vim pelo site e gostaria de agendar ${servicosTexto} para o dia ${dataFormatada}${periodoTexto}. Poderia me informar se há disponibilidade?`
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensagem)}`
+    window.open(url, '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -186,26 +262,27 @@ function Booking() {
         Agende seu horário
       </Typography>
 
-      <Box
+      <Paper
+        component="form"
+        onSubmit={handleSubmit}
+        elevation={3}
         sx={{
           maxWidth: 1000,
           mx: 'auto',
+          p: { xs: 3, md: 4 },
+          borderRadius: 3,
           display: 'flex',
           flexDirection: { xs: 'column', md: 'row' },
-          gap: 3,
+          gap: { xs: 3, md: 4 },
         }}
       >
-        <Paper
-          component="form"
-          onSubmit={handleSubmit}
-          elevation={3}
+        <Box
           sx={{
             flex: 1,
-            p: { xs: 3, md: 4 },
-            borderRadius: 3,
             display: 'flex',
             flexDirection: 'column',
             gap: 2.5,
+            order: { xs: 2, md: 1 },
           }}
         >
           <TextField
@@ -214,53 +291,37 @@ function Booking() {
             onChange={handleChange('nome')}
             required
             fullWidth
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                bgcolor: '#F48CB825',
+            sx={fieldSx}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <PersonIcon sx={{ color: 'primary.main' }} />
+                  </InputAdornment>
+                ),
               },
             }}
           />
 
-          <TextField
-            label="Celular"
-            value={form.celular}
-            onChange={handleChange('celular')}
-            required
-            fullWidth
-            placeholder="(00) 00000-0000"
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                bgcolor: '#F48CB825',
-              },
-            }}
-          />
-
-          <TextField
-            label="Email"
-            type="email"
-            value={form.email}
-            onChange={handleChange('email')}
-            required
-            fullWidth
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                bgcolor: '#F48CB825',
-              },
-            }}
-          />
-
-          <FormControl fullWidth>
+          <FormControl fullWidth required>
             <InputLabel id="servicos-label">Serviços desejados</InputLabel>
             <Select
               labelId="servicos-label"
               multiple
               value={form.servicos}
               onChange={handleServicesChange}
-              input={<OutlinedInput label="Serviços desejados" />}
+              input={
+                <OutlinedInput
+                  label="Serviços desejados"
+                  startAdornment={
+                    <InputAdornment position="start">
+                      <ContentCutIcon sx={{ color: 'primary.main', ml: 0.5 }} />
+                    </InputAdornment>
+                  }
+                />
+              }
               renderValue={(selected) => selected.join(', ')}
-              sx={{
-                bgcolor: '#F48CB825',
-              }}
+              sx={fieldSx}
             >
               {serviceOptions.map((name) => (
                 <MenuItem key={name} value={name}>
@@ -271,9 +332,34 @@ function Booking() {
             </Select>
           </FormControl>
 
+          <FormControl fullWidth required>
+            <InputLabel id="periodo-label">Preferência de periodo</InputLabel>
+            <Select
+              labelId="periodo-label"
+              value={form.periodo}
+              onChange={handleChange('periodo')}
+              label="Preferência de horário"
+              input={
+                <OutlinedInput
+                  label="Preferência de horário"
+                  startAdornment={
+                    <InputAdornment position="start">
+                      <WbSunnyIcon sx={{ color: 'primary.main', ml: 0.5 }} />
+                    </InputAdornment>
+                  }
+                />
+              }
+              sx={fieldSx}
+            >
+              <MenuItem value="manhã">Manhã</MenuItem>
+              <MenuItem value="tarde">Tarde</MenuItem>
+            </Select>
+          </FormControl>
+
           <Button
             type="submit"
             variant="outlined"
+            startIcon={<WhatsAppIcon />}
             sx={{
               mt: 1,
               py: 1.5,
@@ -288,35 +374,33 @@ function Booking() {
               },
             }}
           >
-            Enviar
+            Enviar pelo WhatsApp
           </Button>
-        </Paper>
+        </Box>
 
-        <Paper
-          elevation={3}
+        <Divider
+          orientation="vertical"
+          flexItem
+          sx={{ display: { xs: 'none', md: 'block' } }}
+        />
+
+        <Divider sx={{ display: { xs: 'block', md: 'none' } }} />
+
+        <Box
           sx={{
             flex: 1,
-            p: { xs: 3, md: 4 },
-            borderRadius: 3,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
+            order: { xs: 1, md: 2 },
           }}
         >
           <MonthCalendar
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
           />
-          {selectedDate && (
-            <Typography
-              align="center"
-              sx={{ mt: 2, color: 'primary.main', fontWeight: 600 }}
-            >
-              Data selecionada: {selectedDate.toLocaleDateString('pt-BR')}
-            </Typography>
-          )}
-        </Paper>
-      </Box>
+        </Box>
+      </Paper>
     </Box>
   )
 }

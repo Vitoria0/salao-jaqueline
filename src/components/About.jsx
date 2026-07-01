@@ -1,5 +1,7 @@
 import { Box, Typography } from '@mui/material'
 
+const SOBRE_IMAGE = '/sobre.png'
+
 function About() {
   return (
     <Box
@@ -54,7 +56,7 @@ function About() {
         >
           <Box
             component="img"
-            src="https://picsum.photos/seed/salao-about/800/600"
+            src={SOBRE_IMAGE}
             alt="Equipe do Salão da Jaqueline"
             sx={{
               width: '100%',
