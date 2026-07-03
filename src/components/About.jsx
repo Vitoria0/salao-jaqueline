@@ -40,7 +40,7 @@ function About() {
               lineHeight: 1.8,
             }}
           >
-            Trabalhando há mais de 15 anos na área, Jaqueline transforma cada
+            Há 18 anos no mercado, Jaqueline transforma cada
             visita em uma experiência única de cuidado e bem-estar. Com
             dedicação, técnica e carinho, o salão oferece serviços de alta
             qualidade para realçar a beleza natural de cada cliente. Venha

@@ -25,7 +25,7 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import WhatsAppIcon from '@mui/icons-material/WhatsApp'
 import { serviceOptions } from '../data/services'
 
-const WHATSAPP_NUMBER = '5547996389792'
+const WHATSAPP_NUMBER = '5547988838485'
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const MONTHS = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -224,8 +224,13 @@ function Booking() {
       return
     }
 
-    const { getFullYear, getMonth, getDate } = selectedDate
-    if (isDateDisabled(getFullYear(), getMonth(), getDate())) {
+    if (
+      isDateDisabled(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
+        selectedDate.getDate(),
+      )
+    ) {
       alert('A data selecionada não está disponível. Escolha um dia a partir de hoje, exceto domingos e segundas.')
       return
     }
@@ -234,7 +239,7 @@ function Booking() {
     const servicosTexto = form.servicos.join(', ')
     const periodoTexto = form.periodo ? ` no período da ${form.periodo}` : ''
 
-    const mensagem = `Olá! Meu nome é ${form.nome}. Vim pelo site e gostaria de agendar ${servicosTexto} para o dia ${dataFormatada}${periodoTexto}. Poderia me informar se há disponibilidade?`
+    const mensagem = `Oi, tudo bem? Meu nome é ${form.nome}. Vim pelo site e gostaria de saber se está disponível para agendar ${servicosTexto} para o dia ${dataFormatada}${periodoTexto}. Poderia me informar se há disponibilidade?`
 
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensagem)}`
     window.open(url, '_blank', 'noopener,noreferrer')

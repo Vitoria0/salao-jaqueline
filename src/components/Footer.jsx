@@ -33,14 +33,14 @@ function Footer() {
           <Typography
             variant="body2"
             component="a"
-            href="tel:+5547999999999"
+            href="tel:+5547988838485"
             sx={{
               color: 'white',
               textDecoration: 'none',
               '&:hover': { textDecoration: 'underline' },
             }}
           >
-            (47) 99999-9999
+            (47) 98883-8485
           </Typography>
         </Box>
       </Box>
